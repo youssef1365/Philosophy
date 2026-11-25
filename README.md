@@ -1,34 +1,52 @@
-# Project Name
-
-A Qwen-3 model fine-tunned on a philosophical corpus
+# Qwen-3 Fine-Tuning on a Philosophical Corpus
 
 ## Overview
 
-In a university research context, we attempted to pre-train a Qwen-3 model on a specialized corpus of philosophy constructed by merging two datasets of philosophical books of different authors used on a two-stage training, first a continued pre-training (CPT) to allow the model to learn the philosopical vocabulary and terminology followed by a supervised pre-training (SPT) to teach the model how to converse on it
+This university research project explores the adaptation of a Qwen-3 language model to a specialized philosophical corpus composed of philosophical works from different authors.
+
+The project follows a two-stage training approach. First, **Continued Pretraining (CPT)** is performed on the raw philosophical texts to familiarize the model with philosophical vocabulary, terminology, concepts, and writing styles.
+
+The second stage consists of **Supervised Fine-Tuning (SFT)** using structured training examples derived from the corpus. This stage aims to improve the model's ability to engage in philosophical conversations, explain concepts, and respond to philosophy-related questions.
+
+The objective is to investigate how domain-specific training can improve a pretrained language model's understanding of philosophical texts and its ability to generate relevant philosophical responses.
+
 ## Features
 
-- Feature 1
-- Feature 2
-- Feature 3
+- Domain adaptation of a pretrained Qwen-3 language model using a specialized philosophical corpus.
+- Two-stage training pipeline combining continued pretraining and supervised fine-tuning.
+- Multilingual philosophical text processing and dataset preparation.
+- Evaluation of the model's performance before and after domain-specific training.
 
 ## Technologies Used
 
-- Language:
-- Framework:
-- Database:
-- Libraries:
+- **Language:** Python
+- **Base Model:** Qwen-3
+- **Framework:** PyTorch, Hugging Face Transformers
+- **Libraries:** Hugging Face Datasets, Tokenizers, TRL, Accelerate
 
 ## Getting Started
 
 ### Prerequisites
 
-- Prerequisite 1
-- Prerequisite 2
-- Prerequisite 3
+- Python 3.10+
+- Git
+- CUDA-compatible GPU recommended for training
+- Access to the selected Qwen-3 model checkpoint
+- Sufficient storage for the corpus, tokenized datasets, and model checkpoints
 
 ### Installation
 
 ```bash
 git clone <repository-url>
 cd <project-directory>
-<installation-command>
+
+pip install -r requirements.txt
+```
+
+### Training Pipeline
+
+1. Prepare and clean the raw philosophical corpus.
+2. Perform continued pretraining on the cleaned text.
+3. Generate structured supervised training examples.
+4. Fine-tune the CPT checkpoint using the supervised dataset.
+5. Evaluate the resulting model against the original Qwen-3 checkpoint.
