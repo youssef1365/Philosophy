@@ -1,0 +1,23 @@
+[project]
+name = "archeology"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "youssef1365", email = "alkarimyoussef@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "datasets>=5.2.0",
+    "huggingface-hub>=2.4.0",
+    "internetarchive>=5.13.0",
+    "kagglehub>=1.0.3",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+archeology = "archeology:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
