@@ -43,10 +43,26 @@ cd <project-directory>
 pip install -r requirements.txt
 ```
 
-### Training Pipeline
+### Data pipeline
+Responsible for producing reliable training data.
 
-1. Prepare and clean the raw philosophical corpus.
-2. Perform continued pretraining on the cleaned text.
-3. Generate structured supervised training examples.
-4. Fine-tune the CPT checkpoint using the supervised dataset.
-5. Evaluate the resulting model against the original Qwen-3 checkpoint.
+Raw corpus → Audit → Clean → Filter → Deduplicate → Split → Tokenize → Dataset
+
+### Model pipeline
+Responsible for learning and validating the model.
+
+Base model → Baseline → Pilot → CPT → Evaluation → SPT → Evaluation → Final model
+
+# Project Pipeline
+
+1 - Define the objective and requirements
+2 - Audit and assess the raw corpus
+3 - Build the data processing pipeline
+4 - Filter, clean, and deduplicate
+5 - Split datasets and prevent leakage
+6 - Select the model and tokenizer
+7 - Prepare tokenized training data
+8 - Establish baselines and training configuration
+9 - Run pilot training experiments
+10 - Train the model and monitor
+11 - Evaluate, analyze, and iterate
