@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import Counter
 
 KAGGLE_FILE = Path(r"C:\Users\youss\.cache\kagglehub\datasets\christopherlemke\philosophical-texts\versions\3\sentences.csv")
-HF_FILE = Path("../data/The-Philosophy-Data-Project/philosophy_data.csv")
+HF_FILE = Path("../data/The-Philosophy-Data-Project/analysis result/philosophy_data.csv")
 
 def normalize(value):
     if pd.isna(value):
