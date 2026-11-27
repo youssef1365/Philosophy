@@ -5,9 +5,9 @@ KAGGLE_FILE = Path(
     r"C:\Users\youss\.cache\kagglehub\datasets\christopherlemke\philosophical-texts\versions\3\sentences.csv"
 )
 
-HF_FILE = Path("data/The-Philosophy-Data-Project/philosophy_data.csv")
+HF_FILE = Path("../data/The-Philosophy-Data-Project/philosophy_data.csv")
 
-OUTPUT_DIR = Path("data/merged")
+OUTPUT_DIR = Path("../data/merged")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTPUT_FILE = OUTPUT_DIR / "philosophical_corpus.csv"

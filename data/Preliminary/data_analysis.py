@@ -2,7 +2,7 @@ import pandas as pd
 from pathlib import Path
 
 KAGGLE_DIR = Path(r"C:\Users\youss\.cache\kagglehub\datasets\christopherlemke\philosophical-texts\versions\3")
-HF_DIR = Path("data/The-Philosophy-Data-Project")
+HF_DIR = Path("../data/The-Philosophy-Data-Project")
 
 def inspect_csv(file_path):
     print(f"\n{'=' * 70}")
@@ -31,7 +31,6 @@ def inspect_txt(file_path):
     print(content)
 
 def main():
-    inspect_csv(KAGGLE_DIR / "sentences.csv")
     inspect_csv(HF_DIR / "philosophy_data.csv")
 
     for file in KAGGLE_DIR.glob("*.txt"):

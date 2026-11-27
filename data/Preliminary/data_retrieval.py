@@ -11,5 +11,5 @@ print("Path to dataset files:", path)
 snapshot_download(
     repo_id="yjkim27/The-Philosophy-Data-Project",
     repo_type="dataset",
-    local_dir="data/The-Philosophy-Data-Project"
+    local_dir="../data/The-Philosophy-Data-Project"
 )
