@@ -1,4 +1,12 @@
 .venv
-/data/data
-/data/data/philosophical-texts
+/data/data/merged
+/data/data/philosophical-texts/versions
+/data/data/philosophical-texts/3.complete
+/data/data/The-Philosophy-Data-Project/.cache
+/data/data/The-Philosophy-Data-Project/.gitattributes
+/data/data/The-Philosophy-Data-Project/philosophy_data.csv
+/data/data/The-Philosophy-Data-Project/philosophy_data_clean.csv
+/data/data/The-Philosophy-Data-Project/README.md
+
+
 .idea
