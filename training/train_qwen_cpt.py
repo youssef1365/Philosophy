@@ -4,7 +4,9 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+# expandable_segments requires Linux CUDA VMM; Windows WDDM raises "Failed to create GPU mapping"
+if sys.platform != "win32":
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
