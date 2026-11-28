@@ -26,7 +26,7 @@ def main():
     dtype = torch.bfloat16 if device in ("cuda", "mps") else torch.float32
 
     tokenizer = AutoTokenizer.from_pretrained(str(ADAPTER_DIR))
-    base_model = AutoModelForCausalLM.from_pretrained(cfg.base_model_name, torch_dtype=dtype)
+    base_model = AutoModelForCausalLM.from_pretrained(cfg.base_model_name, dtype=dtype)
     base_model.resize_token_embeddings(len(tokenizer))
 
     model = PeftModel.from_pretrained(base_model, str(ADAPTER_DIR))

@@ -19,7 +19,7 @@ class QwenCPTConfig:
     base_model_name: str = "Qwen/Qwen3.5-0.8B-Base"  # Matches Qwen3_5Tokenizer (248,077 base tokens)
     base_tokenizer_path: str = "tokenizer/qwen3_base"
     tokenizer_path: str = "tokenizer/qwen3_output"
-    block_size: int = 1024
+    block_size: int = 512
 
     # LoRA hyperparameters
     lora_r: int = 16
@@ -30,5 +30,5 @@ class QwenCPTConfig:
         "gate_proj", "up_proj", "down_proj",
     ])
     modules_to_save: list[str] = field(default_factory=lambda: [
-        "embed_tokens", "lm_head",
+        "embed_tokens",
     ])

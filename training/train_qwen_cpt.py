@@ -9,7 +9,7 @@ if str(ROOT) not in sys.path:
 
 import torch
 from torch.utils.data import DataLoader
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import Adafactor, AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
 
 from my_model.config import QwenCPTConfig
@@ -87,10 +87,13 @@ def main():
     print(f"Loading pretrained base model: {cfg.base_model_name}...")
     model = AutoModelForCausalLM.from_pretrained(
         cfg.base_model_name,
-        torch_dtype=dtype,
+        dtype=dtype,
     )
+    model.config.use_cache = False
     model.resize_token_embeddings(len(tokenizer))
     initialize_new_token_embeddings(model, base_tokenizer, tokenizer)
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
 
     lora_config = LoraConfig(
         r=cfg.lora_r,
@@ -121,7 +124,13 @@ def main():
     eval_interval = 50
     peak_lr = 1e-4
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=peak_lr, weight_decay=0.01)
+    optimizer = Adafactor(
+        model.parameters(),
+        lr=peak_lr,
+        relative_step=False,
+        scale_parameter=False,
+        warmup_init=False,
+    )
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     best_val_loss = float("inf")
