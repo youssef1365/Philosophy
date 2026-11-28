@@ -9,16 +9,3 @@
 /data/data/final_philosophy_corpus_clean.jsonl
 
 .idea
-__pycache__/
-*.bin
-*.pt
-*.jsonl
-checkpoints/
-data/corpus_for_tokenizer.txt
-data/merged/
-data/The-Philosophy-Data-Project/.cache/
-data/data/The-Philosophy-Data-Project/philosophy_data*.csv
-data/data/philosophical-texts/processed/
-data/data/philosophical-texts/*.txt
-data/data/philosophical-texts/*.csv
-

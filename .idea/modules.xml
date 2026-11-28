@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/archeology.iml" filepath="$PROJECT_DIR$/.idea/archeology.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/philosophy.iml" filepath="$PROJECT_DIR$/.idea/philosophy.iml" />
     </modules>
   </component>
 </project>

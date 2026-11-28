@@ -48,10 +48,7 @@ Responsible for producing reliable training data.
 
 Raw corpus → Audit → Clean → Filter → Deduplicate → Split → Tokenize → Dataset
 
-<<<<<<< HEAD
-=======
 
->>>>>>> 40cbecd (data preparation (data set downloaded cleaned))
 ### Model pipeline
 Responsible for learning and validating the model.
 
@@ -96,4 +93,4 @@ Base model → Baseline → Pilot → CPT → Evaluation → SPT → Evaluation 
 10 - Train the model and monitor
 
 11 - Evaluate, analyze, and iterate
->>>>>>> 40cbecd (data preparation (data set downloaded cleaned))
+
