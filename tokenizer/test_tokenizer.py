@@ -13,8 +13,6 @@ print("Original vocabulary:", len(original_tokenizer))
 print("Extended vocabulary:", len(extended_tokenizer))
 print("Added tokens:", len(extended_tokenizer) - len(original_tokenizer))
 
-# Test whether original vocabulary was preserved
-
 original_vocab = original_tokenizer.get_vocab()
 extended_vocab = extended_tokenizer.get_vocab()
 
@@ -25,9 +23,6 @@ missing_tokens = [
 
 print("\nOriginal vocabulary preservation:")
 print("Missing original tokens:", len(missing_tokens))
-
-# Test whether new tokens are recognized as single tokens
-
 new_tokens = [
     token for token in extended_vocab
     if token not in original_vocab
@@ -48,9 +43,6 @@ print("\nNew token recognition:")
 print("New tokens:", len(new_tokens))
 print("Recognized as single tokens:", recognized)
 
-
-# Compare tokenization before and after extension
-
 texts = [
     "Epistemology examines the nature and limits of knowledge.",
     "Metaphysics investigates the fundamental nature of reality.",
@@ -58,14 +50,11 @@ texts = [
 ]
 
 for text in texts:
-
     text = text.lower()
-
     original_ids = original_tokenizer.encode(
         text,
         add_special_tokens=False
     )
-
     extended_ids = extended_tokenizer.encode(
         text,
         add_special_tokens=False
@@ -75,7 +64,6 @@ for text in texts:
     print("Original:", len(original_ids))
     print("Extended:", len(extended_ids))
     print("Saved:", len(original_ids) - len(extended_ids))
-
 
 print("Original pieces:", original_tokenizer.convert_ids_to_tokens(original_ids))
 print("Extended pieces:", extended_tokenizer.convert_ids_to_tokens(extended_ids))

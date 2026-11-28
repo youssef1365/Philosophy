@@ -141,7 +141,6 @@ def extend_tokenizer(tokenizer, candidates, max_new_tokens=2000):
     selected_candidates = candidates[:max_new_tokens]
     new_tokens = []
     for candidate in selected_candidates:
-
         word = candidate["word"]
         new_tokens.append(
             AddedToken(
