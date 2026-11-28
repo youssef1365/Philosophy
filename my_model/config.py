@@ -1,14 +1,33 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
 
 @dataclass
 class Config:
-    # value gotten from tokenizer
-    vocab_size: int = 252059
-    block_size: int = 1024 # block processed per iteration
-    n_embd: int = 768 # embeddings val
-    n_layer: int = 12 # nn layers
-    n_head: int = 12 # attention heads
-    # Feed-forward network
+    # value gotten from tokenizer/qwen3_output
+    vocab_size: int = 252038
+    block_size: int = 1024
+    n_embd: int = 768
+    n_layer: int = 12
+    n_head: int = 12
     dropout: float = 0.1
     bias: bool = True
-    rope_theta: float = 1_000_000.0 # base frequency for RoPE
+    rope_theta: float = 1_000_000.0
+
+
+@dataclass
+class QwenCPTConfig:
+    base_model_name: str = "Qwen/Qwen2.5-1.5B"  # or "Qwen/Qwen3-0.6B" / "Qwen/Qwen3-1.7B"
+    tokenizer_path: str = "tokenizer/qwen3_output"
+    block_size: int = 1024
+
+    # LoRA hyperparameters
+    lora_r: int = 16
+    lora_alpha: int = 32
+    lora_dropout: float = 0.05
+    target_modules: list[str] = field(default_factory=lambda: [
+        "q_proj", "k_proj", "v_proj", "o_proj",
+        "gate_proj", "up_proj", "down_proj",
+    ])
+    modules_to_save: list[str] = field(default_factory=lambda: [
+        "embed_tokens", "lm_head",
+    ])
