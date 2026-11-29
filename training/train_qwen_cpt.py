@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 
-# expandable_segments requires Linux CUDA VMM; Windows WDDM raises "Failed to create GPU mapping"
+# gpu memory problem (allow reserved and not used  storage)
 if sys.platform != "win32":
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
@@ -34,7 +34,6 @@ def get_device_and_dtype():
 
 
 def initialize_new_token_embeddings(model, base_tokenizer, extended_tokenizer):
-    """Initialize newly added philosophical tokens with the mean of their base subword embeddings."""
     base_vocab = base_tokenizer.get_vocab()
     extended_vocab = extended_tokenizer.get_vocab()
     new_tokens = [tok for tok in extended_vocab if tok not in base_vocab]
@@ -60,6 +59,10 @@ def initialize_new_token_embeddings(model, base_tokenizer, extended_tokenizer):
     print(f"Smart-initialized {initialized}/{len(new_tokens)} new token embeddings from base subwords.")
 
 
+def to_full_sequence(input_ids, targets, device):
+    return torch.cat([input_ids, targets[:, -1:]], dim=1).to(device)
+
+
 @torch.no_grad()
 def evaluate(model, loader, device, max_batches=30):
     model.eval()
@@ -68,14 +71,12 @@ def evaluate(model, loader, device, max_batches=30):
     for i, (input_ids, targets) in enumerate(loader):
         if i >= max_batches:
             break
-        input_ids = input_ids.to(device)
-        targets = targets.to(device)
-        outputs = model(input_ids=input_ids, labels=targets)
+        full = to_full_sequence(input_ids, targets, device)
+        outputs = model(input_ids=full, labels=full)
         total_loss += outputs.loss.item()
         count += 1
     model.train()
     return total_loss / max(count, 1)
-
 
 def main():
     cfg = QwenCPTConfig()
@@ -149,17 +150,16 @@ def main():
     t0 = time.time()
 
     for micro_step, (input_ids, targets) in enumerate(train_loader, start=1):
-        input_ids = input_ids.to(device)
-        targets = targets.to(device)
+        full = to_full_sequence(input_ids, targets, device)
 
-        outputs = model(input_ids=input_ids, labels=targets)
+        outputs = model(input_ids=full, labels=full)
         loss = outputs.loss / grad_accum_steps
         loss.backward()
         accum_loss += loss.item()
 
         if micro_step % grad_accum_steps == 0:
             opt_step += 1
-            # Cosine LR with 10% warmup
+
             warmup = int(max_steps * 0.1)
             if opt_step < warmup:
                 lr = peak_lr * opt_step / max(warmup, 1)
@@ -182,7 +182,8 @@ def main():
 
             if opt_step % eval_interval == 0 or opt_step >= max_steps:
                 val_loss = evaluate(model, val_loader, device)
-                print(f"  [Eval @ Step {opt_step}] Val Loss: {val_loss:.4f} | Perplexity: {math.exp(min(val_loss, 20)):.2f}")
+                print(
+                    f"  [Eval @ Step {opt_step}] Val Loss: {val_loss:.4f} | Perplexity: {math.exp(min(val_loss, 20)):.2f}")
                 if val_loss < best_val_loss:
                     best_val_loss = val_loss
                     model.save_pretrained(str(OUTPUT_DIR))
