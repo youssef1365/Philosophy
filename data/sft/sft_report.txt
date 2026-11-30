@@ -1,16 +1,34 @@
-=== SFT DATASET BUILD REPORT ===
-train: 71,872 examples across 66 documents -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_train.jsonl
-val  : 1,442 examples across 3 documents -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_val.jsonl
-test : 5,283 examples across 5 documents -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_test.jsonl
+=== SFT DATASET VALIDATION & BUILD REPORT ===
+train: 66,499 examples across 66 books -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_train.jsonl
+val  : 1,434 examples across 3 books -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_val.jsonl
+test : 4,433 examples across 5 books -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_test.jsonl
+Leakage Check: PASSED (0 overlapping books and 0 overlapping answers across splits)
 
-Top 10 authors in SFT dataset:
-  Aristotle                : 10,236
-  David Hume               : 9,301
-  Plato                    : 9,192
-  Immanuel Kant            : 4,868
-  Friedrich Nietzsche      : 3,807
-  Hegel                    : 3,739
-  Foucault                 : 2,686
-  Anselm                   : 2,296
-  Malebranche              : 2,128
-  Smith                    : 2,085
+Token Statistics (chat-templated):
+  Min : 107
+  Mean: 268.6
+  P95 : 325
+  Max : 495
+
+Rejected Examples (16,300 total -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_rejected.jsonl):
+  corrupted_low_alpha_ratio          : 4,219
+  cannot_split_instruction_target    : 4,103
+  passage_too_short                  : 3,637
+  passage_exceeds_max_words          : 3,492
+  corrupted_replacement_char         : 731
+  duplicate_answer_different_prompt  : 70
+  boilerplate_or_heading             : 48
+
+Top 10 Authors:
+  Aristotle                : 9,401
+  David Hume               : 7,801
+  Plato                    : 6,988
+  Immanuel Kant            : 4,415
+  Hegel                    : 3,677
+  Friedrich Nietzsche      : 2,890
+  Foucault                 : 2,659
+  Anselm                   : 2,280
+  Malebranche              : 2,121
+  Smith                    : 2,079
+
+Manual Review Sample: 50 flagged examples -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_manual_review.jsonl
