@@ -1,0 +1,16 @@
+=== SFT DATASET BUILD REPORT ===
+train: 71,872 examples across 66 documents -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_train.jsonl
+val  : 1,442 examples across 3 documents -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_val.jsonl
+test : 5,283 examples across 5 documents -> /Users/redanaamaoui/Desktop/Archeology-/data/sft/sft_philosophy_test.jsonl
+
+Top 10 authors in SFT dataset:
+  Aristotle                : 10,236
+  David Hume               : 9,301
+  Plato                    : 9,192
+  Immanuel Kant            : 4,868
+  Friedrich Nietzsche      : 3,807
+  Hegel                    : 3,739
+  Foucault                 : 2,686
+  Anselm                   : 2,296
+  Malebranche              : 2,128
+  Smith                    : 2,085
