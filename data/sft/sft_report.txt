@@ -1,0 +1,45 @@
+=== SFT DATASET VALIDATION AND BUILD REPORT ===
+
+Total books: 74
+Total examples: 70,510
+
+train: 59,964 examples across 66 books -> C:\Users\youss\PycharmProjects\Philosophy\data\sft\sft_philosophy_train.jsonl
+val  : 1,385 examples across 3 books -> C:\Users\youss\PycharmProjects\Philosophy\data\sft\sft_philosophy_val.jsonl
+test : 9,161 examples across 5 books -> C:\Users\youss\PycharmProjects\Philosophy\data\sft\sft_philosophy_test.jsonl
+
+Leakage checks:
+  Book-level separation: PASSED
+  Exact answer separation: PASSED
+
+Token statistics (chat-templated):
+  Min: 123
+  Mean: 292.5
+  P95: 367
+  Max: 512
+
+Rejected examples: 8,539
+  corrupted_low_alpha_ratio               : 4,746
+  exceeds_max_seq_tokens                  : 1,667
+  cannot_split_instruction_target         : 929
+  corrupted_replacement_char              : 733
+  boilerplate_or_heading                  : 419
+  near_duplicate_answer                   : 21
+  passage_too_short                       : 15
+  empty_text                              : 8
+  duplicate_answer_different_prompt       : 1
+
+Top 10 authors:
+  Aristotle                     : 9,125
+  Plato                         : 6,872
+  Hume                          : 6,686
+  Kant                          : 4,525
+  Hegel                         : 3,677
+  Foucault                      : 2,662
+  Nietzsche                     : 2,499
+  Anselm                        : 2,270
+  Malebranche                   : 2,121
+  Smith                         : 2,077
+
+Manual review examples: 13,442
+Review file: C:\Users\youss\PycharmProjects\Philosophy\data\sft\sft_manual_review.jsonl
+Rejected file: C:\Users\youss\PycharmProjects\Philosophy\data\sft\sft_rejected.jsonl

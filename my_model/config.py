@@ -16,7 +16,7 @@ class Config:
 
 @dataclass
 class QwenCPTConfig:
-    base_model_name: str = "Qwen/Qwen3.5-0.8B-Base"  # Matches Qwen3_5Tokenizer (248,077 base tokens)
+    base_model_name: str = "Qwen/Qwen3.5-0.8B-Base"
     base_tokenizer_path: str = "tokenizer/qwen3_base"
     tokenizer_path: str = "tokenizer/qwen3_output"
     block_size: int = 512

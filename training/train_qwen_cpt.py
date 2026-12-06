@@ -107,6 +107,7 @@ def main():
         lora_dropout=cfg.lora_dropout,
         target_modules=cfg.target_modules,
         modules_to_save=cfg.modules_to_save,
+        ensure_weight_tying=True,
         bias="none",
         task_type="CAUSAL_LM",
     )
