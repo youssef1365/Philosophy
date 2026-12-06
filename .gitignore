@@ -22,3 +22,4 @@ data/data/The-Philosophy-Data-Project/philosophy_data*.csv
 data/data/philosophical-texts/processed/
 data/data/philosophical-texts/*.txt
 data/data/philosophical-texts/*.csv
+data/sft
