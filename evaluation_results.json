@@ -1,0 +1,89 @@
+{
+    "Base Qwen": {
+        "metrics": {
+            "loss": 3.493918319767931,
+            "perplexity": 32.91466554738413,
+            "top1_accuracy": 35.512947487628026,
+            "top5_accuracy": 60.640138059180444,
+            "top10_accuracy": 69.22298930735522,
+            "tokens": 1238889,
+            "examples": 9161,
+            "skipped_examples": 0
+        },
+        "generation_samples": [
+            {
+                "prompt": "Continue this passage by Aristotle from Aristotle - Complete Works. The passage contains references to being. Continue coherently with the argument:\n\n\"When things have only a name in common and the definition of being which corresponds to the name is different, they are called homonymous. Thus, for example, both a man and a picture are animals. These have only a name in common and the definition of being which corresponds to the name is different; for if one is to say what being an animal is for each of them, one will give two distinct definitions.\"",
+                "reference": "When things have the name in common and the definition of being which corresponds to the name is the same, they are called synonymous. Thus, for example, both a man and an ox are animals. Each of these is called, by a common name, an animal, and the definition of being is also the same; for if one is to give the definition of each what being an animal is for each of them\n\none will give the same definition. When things get their name from something, with a difference of ending, they are called paronymous.",
+                "generated": "When things have only a name in common and the definition of being which corresponds to the name is different, they are called homonymous. Thus, for example, both a man and a picture are animals. These have only a name in common and the definition of being which corresponds to the name is different; for if one is to say what being an animal is for each of them, one will give two distinct definitions."
+            },
+            {
+                "prompt": "Continue the following philosophical passage by Aristotle from Aristotle - Complete Works. Preserve the coherence of the argument:\n\n\"Thus, for example, the grammarian gets his name from grammar, the brave get theirs from bravery. Of things that are said, some involve combination while others are said without combination. Examples of those involving combination are: man runs, man wins; and of those without combination:\n\nOf things there are: (a)\n\nsome are said of a subject but are not in any subject.\"",
+                "reference": "For example, man is said of a subject, the individual man, but is not in any subject. (b) Some are in a subject but are not said of any subject. (By 'in a subject' I mean what is in something, not as a part, and cannot exist separately from what it is in. Minio Paluello, Oxford, nd ed. For example, the individual knowledge of grammar is in a subject, the soul, but is not said of any subject; and the individual white is in a subject, the body (for all colour is in a body), but is not said of any subject.",
+                "generated": "Thus, for example, the grammarian gets his name from grammar, the brave get theirs from bravery. Of things that are said, some involve combination while others are said without combination. Examples of those involving combination are: man runs, man wins; and of those without combination:\n\nOf things there are: (a)\n\nsome are said of a subject but are not in any subject."
+            },
+            {
+                "prompt": "Continue the following philosophical passage by Aristotle from Aristotle - Complete Works. Preserve the coherence of the argument:\n\n\"Some are both said of a subject and in a subject. For example, knowledge is in a subject, the soul, and is also said of a subject, knowledge of grammar. Some are neither in a subject nor said of a subject, for example, the individual man or the individual horse for nothing of this sort is either in a subject or said of a subject.\"",
+                "reference": "Things that are individual and numerically one are, without exception, not said of any subject, but there is nothing to prevent some of them from being in a subject the individual knowledge of grammar is one of the things in a subject. Whenever one thing is predicated of another as of a subject, all things said of what is predicated will be said of the subject also. For example, man is predicated of the individual man, and animal of man; so animal will be predicated of the individual man also for the individual man is both a man and an animal.",
+                "generated": "Some are both said of a subject and in a subject. For example, knowledge is in a subject, the soul, and is also said of a subject, knowledge of grammar. Some are neither in a subject nor said of a subject, for example, the individual man or the individual horse for nothing of this sort is either in a subject or said of a subject."
+            }
+        ]
+    },
+    "CPT": {
+        "metrics": {
+            "loss": 3.1463021641532882,
+            "perplexity": 23.249930996890605,
+            "top1_accuracy": 37.53653475008657,
+            "top5_accuracy": 63.384613149362046,
+            "top10_accuracy": 72.12115048240803,
+            "tokens": 1238889,
+            "examples": 9161,
+            "skipped_examples": 0
+        },
+        "generation_samples": [
+            {
+                "prompt": "Continue this passage by Aristotle from Aristotle - Complete Works. The passage contains references to being. Continue coherently with the argument:\n\n\"When things have only a name in common and the definition of being which corresponds to the name is different, they are called homonymous. Thus, for example, both a man and a picture are animals. These have only a name in common and the definition of being which corresponds to the name is different; for if one is to say what being an animal is for each of them, one will give two distinct definitions.\"",
+                "reference": "When things have the name in common and the definition of being which corresponds to the name is the same, they are called synonymous. Thus, for example, both a man and an ox are animals. Each of these is called, by a common name, an animal, and the definition of being is also the same; for if one is to give the definition of each what being an animal is for each of them\n\none will give the same definition. When things get their name from something, with a difference of ending, they are called paronymous.",
+                "generated": "\"Thus, for example, both a man and a picture are animals. These have only a name in common and the definition of being which corresponds to the name is different; for if one is to say what being an animal is for each of them, one will give two distinct definitions.\"\n\n\"Homonymous, then, are those things which have only a name in common and the definition of being which corresponds to the name is different. Thus, for example, both a man and a picture are animals. These have only a name in common and the definition of being which corresponds to the name is different; for if one is to say"
+            },
+            {
+                "prompt": "Continue the following philosophical passage by Aristotle from Aristotle - Complete Works. Preserve the coherence of the argument:\n\n\"Thus, for example, the grammarian gets his name from grammar, the brave get theirs from bravery. Of things that are said, some involve combination while others are said without combination. Examples of those involving combination are: man runs, man wins; and of those without combination:\n\nOf things there are: (a)\n\nsome are said of a subject but are not in any subject.\"",
+                "reference": "For example, man is said of a subject, the individual man, but is not in any subject. (b) Some are in a subject but are not said of any subject. (By 'in a subject' I mean what is in something, not as a part, and cannot exist separately from what it is in. Minio Paluello, Oxford, nd ed. For example, the individual knowledge of grammar is in a subject, the soul, but is not said of any subject; and the individual white is in a subject, the body (for all colour is in a body), but is not said of any subject.",
+                "generated": "Thus, for example, the grammarian gets his name from grammar, the brave get theirs from bravery. Of things that are said, some involve combination while others are said without combination. Examples of those involving combination are: man runs, man wins; and of those without combination:\n\nOf things there are: (a) some are said of a subject but are not in any subject.\n\nOf things there are: (b) some are said of a subject but are not in any subject.\n\nOf things there are: (c) some are said of a subject but are not in any subject.\n\nOf things there are:"
+            },
+            {
+                "prompt": "Continue the following philosophical passage by Aristotle from Aristotle - Complete Works. Preserve the coherence of the argument:\n\n\"Some are both said of a subject and in a subject. For example, knowledge is in a subject, the soul, and is also said of a subject, knowledge of grammar. Some are neither in a subject nor said of a subject, for example, the individual man or the individual horse for nothing of this sort is either in a subject or said of a subject.\"",
+                "reference": "Things that are individual and numerically one are, without exception, not said of any subject, but there is nothing to prevent some of them from being in a subject the individual knowledge of grammar is one of the things in a subject. Whenever one thing is predicated of another as of a subject, all things said of what is predicated will be said of the subject also. For example, man is predicated of the individual man, and animal of man; so animal will be predicated of the individual man also for the individual man is both a man and an animal.",
+                "generated": "Some are neither in a subject nor said of a subject, for example, the individual man or the individual horse for nothing of this sort is either in a subject or said of a subject.\n\nSome are both said of a subject and in a subject. For example, knowledge is in a subject, the soul, and is also said of a subject, knowledge of grammar. Some are neither in a subject nor said of a subject, for example, the individual man or the individual horse for nothing of this sort is either in a subject or said of a subject.\n\nSome are neither in a subject nor said of a subject, for example"
+            }
+        ]
+    },
+    "SFT": {
+        "metrics": {
+            "loss": 3.001761401410384,
+            "perplexity": 20.12094679259442,
+            "top1_accuracy": 39.10527900401085,
+            "top5_accuracy": 65.14005693811148,
+            "top10_accuracy": 73.85633418328841,
+            "tokens": 1238889,
+            "examples": 9161,
+            "skipped_examples": 0
+        },
+        "generation_samples": [
+            {
+                "prompt": "Continue this passage by Aristotle from Aristotle - Complete Works. The passage contains references to being. Continue coherently with the argument:\n\n\"When things have only a name in common and the definition of being which corresponds to the name is different, they are called homonymous. Thus, for example, both a man and a picture are animals. These have only a name in common and the definition of being which corresponds to the name is different; for if one is to say what being an animal is for each of them, one will give two distinct definitions.\"",
+                "reference": "When things have the name in common and the definition of being which corresponds to the name is the same, they are called synonymous. Thus, for example, both a man and an ox are animals. Each of these is called, by a common name, an animal, and the definition of being is also the same; for if one is to give the definition of each what being an animal is for each of them\n\none will give the same definition. When things get their name from something, with a difference of ending, they are called paronymous.",
+                "generated": "The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture. The definition of being a man is different from that of being a picture."
+            },
+            {
+                "prompt": "Continue the following philosophical passage by Aristotle from Aristotle - Complete Works. Preserve the coherence of the argument:\n\n\"Thus, for example, the grammarian gets his name from grammar, the brave get theirs from bravery. Of things that are said, some involve combination while others are said without combination. Examples of those involving combination are: man runs, man wins; and of those without combination:\n\nOf things there are: (a)\n\nsome are said of a subject but are not in any subject.\"",
+                "reference": "For example, man is said of a subject, the individual man, but is not in any subject. (b) Some are in a subject but are not said of any subject. (By 'in a subject' I mean what is in something, not as a part, and cannot exist separately from what it is in. Minio Paluello, Oxford, nd ed. For example, the individual knowledge of grammar is in a subject, the soul, but is not said of any subject; and the individual white is in a subject, the body (for all colour is in a body), but is not said of any subject.",
+                "generated": "For example, the man who is said to be a man is not in any man. (b)\n\nSome are said of a subject but are not in any subject. For example, the man who is said to be a man is not in any man. (c)\n\nSome are said of a subject but are not in any subject. For example, the man who is said to be a man is not in any man. (d)\n\nSome are said of a subject but are not in any subject. For example, the man who is said to be a man is not in any man. (e)\n\nSome"
+            },
+            {
+                "prompt": "Continue the following philosophical passage by Aristotle from Aristotle - Complete Works. Preserve the coherence of the argument:\n\n\"Some are both said of a subject and in a subject. For example, knowledge is in a subject, the soul, and is also said of a subject, knowledge of grammar. Some are neither in a subject nor said of a subject, for example, the individual man or the individual horse for nothing of this sort is either in a subject or said of a subject.\"",
+                "reference": "Things that are individual and numerically one are, without exception, not said of any subject, but there is nothing to prevent some of them from being in a subject the individual knowledge of grammar is one of the things in a subject. Whenever one thing is predicated of another as of a subject, all things said of what is predicated will be said of the subject also. For example, man is predicated of the individual man, and animal of man; so animal will be predicated of the individual man also for the individual man is both a man and an animal.",
+                "generated": "Some are neither in a subject nor said of a subject, for example, the individual horse or the individual man for nothing of this sort is either in a subject or said of a subject. Some are neither in a subject nor said of a subject, for example, the individual horse or the individual man for nothing of this sort is either in a subject or said of a subject. Some are neither in a subject nor said of a subject, for example, the individual horse or the individual man for nothing of this sort is either in a subject or said of a subject."
+            }
+        ]
+    }
+}

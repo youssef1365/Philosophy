@@ -1,13 +1,3 @@
-"""
-Test / evaluate the SFT philosophy adapter.
-
-Examples:
-  python test_sft.py                              # eval on the val set + generate 3 samples
-  python test_sft.py --data data/sft/sft_philosophy_test.jsonl
-  python test_sft.py --baseline                   # also evaluate the CPT-only adapter
-  python test_sft.py --prompt "What is Kant's categorical imperative?"
-  python test_sft.py --skip-eval --num-samples 5
-"""
 import argparse
 import gc
 import json
@@ -31,9 +21,6 @@ DEFAULT_DATA = ROOT / "data" / "sft" / "sft_philosophy_val.jsonl"
 MAX_SEQ_LENGTH = 512
 
 
-# ----------------------------------------------------------------------
-# Setup helpers
-# ----------------------------------------------------------------------
 def get_device_and_dtype():
     if torch.cuda.is_available():
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
