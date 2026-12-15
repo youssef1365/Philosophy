@@ -3,6 +3,7 @@ import csv
 import gc
 import json
 import random
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -11,30 +12,23 @@ import torch
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from my_model.config import QwenCPTConfig
 
-
-# ---------------------------------------------------------------------
-# Configuration
-# ---------------------------------------------------------------------
-
 CPT_ADAPTER_DIR = ROOT / "checkpoints" / "qwen_philosophy_lora"
 SFT_ADAPTER_DIR = ROOT / "checkpoints" / "qwen_philosophy_sft_lora"
-
 OUTPUT_DIR = ROOT / "evaluation" / "qualitative_results"
 MAX_INPUT_TOKENS = 512
-MAX_NEW_TOKENS = 300
 SEED = 42
 
 SYSTEM_PROMPT = (
     "You are an assistant answering questions about philosophy. "
     "Give a clear, accurate, well-reasoned answer. Distinguish a "
     "philosopher's own position from later interpretations. Do not "
-    "invent quotations or references."
+    "invent quotations or references. Address every part of the question."
 )
 
 CRITERIA = [
@@ -45,6 +39,8 @@ CRITERIA = [
     "philosophical_faithfulness",
 ]
 
+# Each question receives a budget based on the work it asks the model to do.
+# This changes the available answer length, not the question or scoring criteria.
 QUESTIONS = [
     # Plato
     ("Plato", "Explain Plato's theory of Forms and the relationship between Forms and sensible objects."),
@@ -109,12 +105,40 @@ QUESTIONS = [
     ("Comparison", "Can the approaches of Hume, Kant, and Nietzsche be reconciled on the question of human knowledge? Give a reasoned assessment."),
 ]
 
+# Conditions are applied identically to every model. The primary condition
+# mirrors the user's interactive chat settings. The second isolates greedy
+# decoding while retaining the same repetition penalty.
+CONDITIONS = {
+    "interactive": {
+        "do_sample": True,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "repetition_penalty": 1.1,
+    },
+    "greedy_penalized": {
+        "do_sample": False,
+        "temperature": None,
+        "top_p": None,
+        "repetition_penalty": 1.1,
+    },
+}
+
+
+def answer_budget(question, category):
+    q = question.strip().lower()
+    if category == "Comparison" or q.startswith(("compare", "can ", "does ", "choose ")):
+        return "extended", 320
+    if q.startswith("explain"):
+        return "standard", 256
+    return "focused", 192
+
 
 def load_tokenizer(cfg):
     tokenizer_path = ROOT / cfg.tokenizer_path
     tokenizer = AutoTokenizer.from_pretrained(
         str(tokenizer_path),
         trust_remote_code=True,
+        local_files_only=True,
     )
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -128,116 +152,143 @@ def load_model(model_name, adapter_dir, cfg, tokenizer, device, dtype):
         torch_dtype=dtype,
         low_cpu_mem_usage=True,
         trust_remote_code=True,
+        local_files_only=True,
     )
-
-    # All three models use the same extended tokenizer vocabulary.
     model.resize_token_embeddings(len(tokenizer))
-
     if adapter_dir is not None:
         model = PeftModel.from_pretrained(
             model,
             str(adapter_dir),
             is_trainable=False,
         )
-
     model.to(device)
     model.eval()
+    model.config.use_cache = True
     return model
 
 
-def generate_answer(model, tokenizer, question, device):
+def repetition_3gram_rate(text):
+    words = re.findall(r"\w+", text.lower())
+    if len(words) < 3:
+        return 0.0
+    grams = [tuple(words[i:i + 3]) for i in range(len(words) - 2)]
+    return round(1.0 - len(set(grams)) / len(grams), 4)
+
+
+def generate_answer(model, tokenizer, question, device, condition_name, condition, max_new_tokens, seed):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": question},
     ]
-
-    rendered_prompt = tokenizer.apply_chat_template(
+    prompt = tokenizer.apply_chat_template(
         messages,
         tokenize=False,
         add_generation_prompt=True,
     )
-
     encoded = tokenizer(
-        rendered_prompt,
+        prompt,
         return_tensors="pt",
         truncation=True,
         max_length=MAX_INPUT_TOKENS,
         add_special_tokens=False,
-    )
+    ).to(device)
 
-    input_ids = encoded["input_ids"].to(device)
-    attention_mask = encoded["attention_mask"].to(device)
+    # Reset the RNG for each item so results are reproducible. The same seed
+    # schedule is used for all models and conditions.
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    kwargs = {
+        "max_new_tokens": max_new_tokens,
+        "repetition_penalty": condition["repetition_penalty"],
+        "use_cache": True,
+        "pad_token_id": tokenizer.pad_token_id,
+        "eos_token_id": tokenizer.eos_token_id,
+        "do_sample": condition["do_sample"],
+    }
+    if condition["do_sample"]:
+        kwargs["temperature"] = condition["temperature"]
+        kwargs["top_p"] = condition["top_p"]
 
     with torch.inference_mode():
-        output = model.generate(
-            input_ids=input_ids,
-            attention_mask=attention_mask,
-            max_new_tokens=MAX_NEW_TOKENS,
-            do_sample=False,
-            use_cache=True,
-            pad_token_id=tokenizer.pad_token_id,
-            eos_token_id=tokenizer.eos_token_id,
-        )
+        output = model.generate(**encoded, **kwargs)
 
-    new_tokens = output[0, input_ids.shape[1]:]
-    return tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+    generated_ids = output[0, encoded["input_ids"].shape[1]:]
+    answer = tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+    token_count = int(generated_ids.numel())
+    ended_with_eos = bool(
+        generated_ids.numel() > 0 and generated_ids[-1].item() == tokenizer.eos_token_id
+    )
+    return {
+        "answer": answer,
+        "generated_tokens": token_count,
+        "ended_with_eos": ended_with_eos,
+        "hit_token_limit": token_count >= max_new_tokens,
+        "repetition_3gram_rate": repetition_3gram_rate(answer),
+    }
 
 
 def analyze_scores(scores_path, key_path):
-    with scores_path.open("r", encoding="utf-8-sig", newline="") as file:
-        rows = list(csv.DictReader(file))
+    with scores_path.open("r", encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    with key_path.open("r", encoding="utf-8") as f:
+        blind_key = json.load(f)
 
-    with key_path.open("r", encoding="utf-8") as file:
-        blind_key = json.load(file)
-
-    summary = {}
-    for label, model_name in blind_key.items():
-        model_rows = [row for row in rows if row["model_label"] == label]
-        summary[model_name] = {}
-        for criterion in CRITERIA:
-            values = [
-                float(row[criterion])
-                for row in model_rows
-                if row.get(criterion, "").strip()
+    conditions = sorted({row["condition"] for row in rows})
+    output_rows = []
+    for condition in conditions:
+        for label, model_name in blind_key.items():
+            model_rows = [
+                row for row in rows
+                if row["condition"] == condition and row["model_label"] == label
             ]
-            summary[model_name][criterion] = (
-                round(sum(values) / len(values), 3) if values else None
+            result = {"condition": condition, "model": model_name}
+            all_values = []
+            for criterion in CRITERIA:
+                values = [
+                    float(row[criterion]) for row in model_rows
+                    if row.get(criterion, "").strip()
+                ]
+                result[criterion] = round(sum(values) / len(values), 3) if values else None
+                all_values.extend(values)
+            result["overall_average"] = (
+                round(sum(all_values) / len(all_values), 3) if all_values else None
             )
+            result["scored_answers"] = sum(
+                any(row.get(c, "").strip() for c in CRITERIA) for row in model_rows
+            )
+            output_rows.append(result)
 
-        all_scores = [
-            float(row[criterion])
-            for row in model_rows
-            for criterion in CRITERIA
-            if row.get(criterion, "").strip()
-        ]
-        summary[model_name]["overall_average"] = (
-            round(sum(all_scores) / len(all_scores), 3) if all_scores else None
-        )
-
-    output_path = scores_path.with_name("qualitative_score_summary.csv")
-    with output_path.open("w", encoding="utf-8-sig", newline="") as file:
-        fieldnames = ["model", *CRITERIA, "overall_average"]
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
+    output_path = scores_path.with_name("qualitative_score_summary_by_condition.csv")
+    fields = ["condition", "model", *CRITERIA, "overall_average", "scored_answers"]
+    with output_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
-        for model_name, values in summary.items():
-            writer.writerow({"model": model_name, **values})
+        writer.writerows(output_rows)
 
     print(f"Summary saved to: {output_path}")
-    for model_name, values in summary.items():
-        print(f"\\n{model_name}")
-        for criterion, value in values.items():
-            print(f"  {criterion}: {value if value is not None else 'not scored'}")
+    for row in output_rows:
+        print(f"\n{row['condition']} | {row['model']}")
+        print(f"  overall_average: {row['overall_average'] if row['overall_average'] is not None else 'not scored'}")
+        print(f"  scored_answers: {row['scored_answers']}")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate blind qualitative answers or analyze completed human scores."
+        description="Blind qualitative evaluation under controlled generation conditions."
     )
     parser.add_argument(
-        "--analyze",
-        action="store_true",
-        help="Analyze a completed human scoring CSV instead of generating answers.",
+        "--conditions",
+        nargs="+",
+        choices=list(CONDITIONS),
+        default=list(CONDITIONS),
+        help="Conditions to run. Default: interactive and greedy_penalized.",
     )
+    parser.add_argument("--max-questions", type=int, default=None,
+                        help="Optional small run for checking the script before the full evaluation.")
+    parser.add_argument("--analyze", action="store_true",
+                        help="Analyze a completed human scoring CSV instead of generating answers.")
     parser.add_argument("--scores", type=Path, help="Completed human scoring CSV.")
     parser.add_argument("--key", type=Path, help="Matching model_key JSON file.")
     args = parser.parse_args()
@@ -248,133 +299,142 @@ def main():
         analyze_scores(args.scores, args.key)
         return
 
+    questions = QUESTIONS[:args.max_questions] if args.max_questions else QUESTIONS
     random.seed(SEED)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     cfg = QwenCPTConfig()
     tokenizer = load_tokenizer(cfg)
-
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    if device.type == "cuda":
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    else:
-        dtype = torch.float32
+    dtype = (
+        torch.bfloat16 if device.type == "cuda" and torch.cuda.is_bf16_supported()
+        else torch.float16 if device.type == "cuda"
+        else torch.float32
+    )
 
-    print(f"Device: {device}")
-    print(f"Dtype: {dtype}")
+    print(f"Device: {device} | Dtype: {dtype}")
     print(f"Tokenizer vocabulary: {len(tokenizer):,}")
-    print(f"Questions: {len(QUESTIONS)}")
-    print(f"Total answers to generate: {len(QUESTIONS) * 3}")
+    print(f"Questions: {len(questions)}")
+    print(f"Conditions: {', '.join(args.conditions)}")
+    print(f"Total answers: {len(questions) * 3 * len(args.conditions)}")
 
     model_specs = [
         ("Base Qwen", None),
         ("CPT", CPT_ADAPTER_DIR),
         ("SFT", SFT_ADAPTER_DIR),
     ]
-
     for name, adapter_dir in model_specs:
         if adapter_dir is not None and not adapter_dir.is_dir():
             raise FileNotFoundError(f"{name} adapter directory not found: {adapter_dir}")
 
-    # Random anonymous labels. Keep model_key.json away from the evaluator
-    # until scoring is complete.
     labels = ["Model A", "Model B", "Model C"]
     shuffled_names = [name for name, _ in model_specs]
     random.shuffle(shuffled_names)
     blind_key = dict(zip(labels, shuffled_names))
     name_to_label = {name: label for label, name in blind_key.items()}
 
-    blind_results = []
+    results = []
     score_rows = []
-
     for model_name, adapter_dir in model_specs:
         label = name_to_label[model_name]
-        model = load_model(
-            model_name,
-            adapter_dir,
-            cfg,
-            tokenizer,
-            device,
-            dtype,
-        )
-
-        for index, (category, question) in enumerate(QUESTIONS, start=1):
-            print(
-                f"\r{model_name}: question {index}/{len(QUESTIONS)}",
-                end="",
-                flush=True,
-            )
-            answer = generate_answer(model, tokenizer, question, device)
-
-            blind_results.append({
-                "question_id": f"Q{index:02d}",
-                "category": category,
-                "question": question,
-                "model_label": label,
-                "answer": answer,
-            })
-
-            score_rows.append({
-                "question_id": f"Q{index:02d}",
-                "category": category,
-                "question": question,
-                "model_label": label,
-                "answer": answer,
-                **{criterion: "" for criterion in CRITERIA},
-                "comments": "",
-            })
-
+        model = load_model(model_name, adapter_dir, cfg, tokenizer, device, dtype)
+        for q_index, (category, question) in enumerate(questions, start=1):
+            profile, budget = answer_budget(question, category)
+            for condition_name in args.conditions:
+                condition = CONDITIONS[condition_name]
+                # Same question/condition seed across models; independent seeds
+                # across questions and conditions.
+                condition_offset = list(CONDITIONS).index(condition_name) * 100_000
+                item_seed = SEED + q_index * 1_000 + condition_offset
+                generated = generate_answer(
+                    model, tokenizer, question, device,
+                    condition_name, condition, budget, item_seed,
+                )
+                item = {
+                    "question_id": f"Q{q_index:02d}",
+                    "category": category,
+                    "question": question,
+                    "model_label": label,
+                    "condition": condition_name,
+                    "answer_profile": profile,
+                    "max_new_tokens": budget,
+                    "answer": generated["answer"],
+                    "generated_tokens": generated["generated_tokens"],
+                    "ended_with_eos": generated["ended_with_eos"],
+                    "hit_token_limit": generated["hit_token_limit"],
+                    "repetition_3gram_rate": generated["repetition_3gram_rate"],
+                }
+                results.append(item)
+                score_rows.append({
+                    **item,
+                    **{criterion: "" for criterion in CRITERIA},
+                    "comments": "",
+                })
+            print(f"\r{model_name}: question {q_index}/{len(questions)}", end="", flush=True)
         print()
         del model
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    # Shuffle answer order within each question to reduce order bias.
+    # Shuffle model order separately within each question and condition.
     grouped = {}
-    for item in blind_results:
-        grouped.setdefault(item["question_id"], []).append(item)
-
+    for item in results:
+        grouped.setdefault((item["question_id"], item["condition"]), []).append(item)
     shuffled_results = []
-    for question_id in sorted(grouped):
-        items = grouped[question_id]
-        random.shuffle(items)
-        shuffled_results.extend(items)
+    for key in sorted(grouped):
+        group = grouped[key]
+        random.shuffle(group)
+        shuffled_results.extend(group)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     answers_path = OUTPUT_DIR / f"answers_blind_{timestamp}.json"
     key_path = OUTPUT_DIR / f"model_key_{timestamp}.json"
     scores_path = OUTPUT_DIR / f"human_scores_{timestamp}.csv"
+    protocol_path = OUTPUT_DIR / f"evaluation_protocol_{timestamp}.json"
 
-    with answers_path.open("w", encoding="utf-8") as file:
-        json.dump(shuffled_results, file, ensure_ascii=False, indent=2)
-
-    with key_path.open("w", encoding="utf-8") as file:
-        json.dump(blind_key, file, ensure_ascii=False, indent=2)
+    with answers_path.open("w", encoding="utf-8") as f:
+        json.dump(shuffled_results, f, ensure_ascii=False, indent=2)
+    with key_path.open("w", encoding="utf-8") as f:
+        json.dump(blind_key, f, ensure_ascii=False, indent=2)
 
     random.shuffle(score_rows)
-    with scores_path.open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=[
-                "question_id",
-                "category",
-                "question",
-                "model_label",
-                "answer",
-                *CRITERIA,
-                "comments",
-            ],
-        )
+    score_fields = [
+        "question_id", "category", "question", "model_label", "condition",
+        "answer_profile", "max_new_tokens", "answer", "generated_tokens",
+        "ended_with_eos", "hit_token_limit", "repetition_3gram_rate",
+        *CRITERIA, "comments",
+    ]
+    with scores_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=score_fields)
         writer.writeheader()
         writer.writerows(score_rows)
+
+    protocol = {
+        "seed": SEED,
+        "system_prompt": SYSTEM_PROMPT,
+        "max_input_tokens": MAX_INPUT_TOKENS,
+        "conditions": {name: CONDITIONS[name] for name in args.conditions},
+        "answer_budgets": {
+            "focused": 192,
+            "standard": 256,
+            "extended": 320,
+            "assignment_rule": "Comparison category or question beginning with compare/can/does/choose => extended; explain => standard; otherwise focused.",
+        },
+        "models": ["Base Qwen", "CPT", "SFT"],
+        "questions": len(questions),
+    }
+    with protocol_path.open("w", encoding="utf-8") as f:
+        json.dump(protocol, f, ensure_ascii=False, indent=2)
 
     print("\nEvaluation generation complete.")
     print(f"Blind answers: {answers_path}")
     print(f"Human scoring sheet: {scores_path}")
     print(f"Model identity key: {key_path}")
-    print("\nDo not open the model identity key until scoring is finished.")
+    print(f"Protocol: {protocol_path}")
+    print("Keep the model identity key hidden until scoring is complete.")
     print("Score each criterion from 1 (poor) to 5 (excellent).")
+    print("Score answer quality; use the repetition and token-limit columns as separate diagnostics.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "system_prompt": "You are an assistant answering questions about philosophy. Give a clear, accurate, well-reasoned answer. Distinguish a philosopher's own position from later interpretations. Do not invent quotations or references. Address every part of the question.",
+  "max_input_tokens": 512,
+  "conditions": {
+    "interactive": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "repetition_penalty": 1.1
+    },
+    "greedy_penalized": {
+      "do_sample": false,
+      "temperature": null,
+      "top_p": null,
+      "repetition_penalty": 1.1
+    }
+  },
+  "answer_budgets": {
+    "focused": 192,
+    "standard": 256,
+    "extended": 320,
+    "assignment_rule": "Comparison category or question beginning with compare/can/does/choose => extended; explain => standard; otherwise focused."
+  },
+  "models": [
+    "Base Qwen",
+    "CPT",
+    "SFT"
+  ],
+  "questions": 50
+}
